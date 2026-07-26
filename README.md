@@ -333,6 +333,52 @@ The watcher is idle when not in use (~1MB RAM, 0% CPU).
 
 ---
 
+## App lock — face-verify before launching any application
+
+Wraps all installed applications so they require face verification (or PIN)
+before opening. Works for both system packages and Flatpaks.
+
+### How it works
+
+1. `facelock_lock_all.sh` creates wrapper scripts in `/usr/local/bin/` (which
+   is before `/usr/bin` in `$PATH`) for every installed app.
+2. It modifies the `Exec=` line in each app's `.desktop` file to point to the
+   wrapper.
+3. When you open an app, `facelock_app.sh` runs `verify.py`. Face match →
+   app opens. Face fail → zenity PIN prompt (default: `1616`).
+
+### Setup
+
+```bash
+# Set your PIN (only needed once)
+echo -n "1616" > ~/.config/facelock/pin
+chmod 600 ~/.config/facelock/pin
+
+# Lock all apps
+sudo bash ~/facelock/facelock_lock_all.sh
+```
+
+### Maintenance
+
+Package updates restore original `.desktop` files. Re-run after updates:
+
+```bash
+sudo bash ~/facelock/facelock_lock_all.sh
+```
+
+### Unlock all apps
+
+```bash
+sudo rm /usr/local/bin/*  # remove wrappers
+# Reinstall your packages to restore original .desktop files, or:
+sudo pacman -Syu
+sudo bash ~/facelock/facelock_lock_all.sh  # only if you want to re-lock
+```
+
+To change your PIN, edit `~/.config/facelock/pin`.
+
+---
+
 ## Uninstall
 
 ```bash

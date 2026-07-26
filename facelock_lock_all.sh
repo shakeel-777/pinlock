@@ -36,9 +36,15 @@ lock_desktop() {
     exec_line=$(grep -m1 '^Exec=' "$desktop" 2>/dev/null | sed 's/^Exec=//' | awk '{print $1}')
     [ -z "$exec_line" ] && return
 
-    # Find the real binary
-    local real_bin
-    real_bin=$(which "$exec_line" 2>/dev/null) || return
+    # Find the real binary (sudo has restricted PATH, search explicitly)
+    local real_bin=""
+    for d in /usr/bin /usr/local/bin /bin /usr/sbin /opt/*/bin; do
+        if [ -x "$d/$exec_line" ]; then
+            real_bin="$d/$exec_line"
+            break
+        fi
+    done
+    [ -z "$real_bin" ] && return
 
     local wrapper_name
     wrapper_name=$(basename "$exec_line")

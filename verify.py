@@ -141,6 +141,7 @@ def main():
     live_thr = cfg["antispoof_threshold"]
 
     start_time = time.time()
+    last_bbox = None     # fallback when blink causes face-detector drop
     closed_frames = 0
     blink_seen = False
     matched = False
@@ -152,16 +153,20 @@ def main():
                 continue
 
             faces = app.get(frame)
-            if len(faces) != 1:
-                closed_frames = 0
-                continue
 
-            face = faces[0]
-            if face.det_score < min_det:
+            # If face lost mid-blink, reuse last known bbox for EAR tracking.
+            if len(faces) == 1 and faces[0].det_score >= min_det:
+                last_bbox = faces[0].bbox
+                bbox = faces[0].bbox
+                similarity = float(np.dot(reference_embedding, faces[0].normed_embedding))
+            elif last_bbox is not None:
+                bbox = last_bbox
+                similarity = 0.0  # can't compute embedding without a detected face
+            else:
                 continue
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            rect = bbox_to_dlib_rect(face.bbox)
+            rect = bbox_to_dlib_rect(bbox)
             shape = predictor(gray, rect)
             coords = np.array([(shape.part(i).x, shape.part(i).y) for i in range(68)])
 
@@ -176,19 +181,19 @@ def main():
                     blink_seen = True
                 closed_frames = 0
 
-            similarity = float(np.dot(reference_embedding, face.normed_embedding))
-            live_score = antispoof.live_score(frame, face.bbox)
+            live_score = antispoof.live_score(frame, bbox)
             live_score = live_score if live_score is not None else 0.0
 
             if args.calibrate:
                 print(
-                    f"ear={ear:.3f}  blink_seen={blink_seen}  "
+                    f"ear={ear:.3f}  blink={blink_seen}  "
                     f"similarity={similarity:.3f}  live_score={live_score:.3f}"
                 )
                 continue
 
             if not matched and similarity >= match_thr and live_score >= live_thr:
                 matched = True
+                break
                 break
     finally:
         cap.release()

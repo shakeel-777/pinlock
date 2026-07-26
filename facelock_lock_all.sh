@@ -3,7 +3,7 @@
 # Creates wrappers in /usr/local/bin and updates .desktop Exec lines.
 # Re-run after pacman -Syu to re-lock updated packages.
 
-set -euo pipefail
+set -uo pipefail
 
 FACELOCK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APP_WRAPPER="${FACELOCK_DIR}/facelock_app.sh"
@@ -27,7 +27,7 @@ for desktop in /usr/share/applications/*.desktop; do
     done
     $skip && continue
 
-    exec_line=$(grep -m1 '^Exec=' "$desktop" 2>/dev/null | sed 's/^Exec=//' | awk '{print $1}')
+    exec_line=$(grep -m1 '^Exec=' "$desktop" 2>/dev/null | sed 's/^Exec=//' | awk '{print $1}' || true)
     [ -z "$exec_line" ] && continue
 
     # Find real binary
@@ -52,8 +52,8 @@ EOF
     # Update .desktop to point to wrapper (only if not already set)
     if ! grep -q "^Exec=${wrapper_path}" "$desktop" 2>/dev/null; then
         cp "$desktop" "${desktop}.facelock.bak"
-        sed -i "s|^Exec=${exec_line} |Exec=${wrapper_path} |" "$desktop"
-        sed -i "s|^Exec=${exec_line}$|Exec=${wrapper_path}|" "$desktop"
+        sed -i "s|^Exec=${exec_line} |Exec=${wrapper_path} |" "$desktop" || true
+        sed -i "s|^Exec=${exec_line}$|Exec=${wrapper_path}|" "$desktop" || true
     fi
 
     count=$((count + 1))

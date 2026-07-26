@@ -345,13 +345,13 @@ before opening. Works for both system packages and Flatpaks.
 2. It modifies the `Exec=` line in each app's `.desktop` file to point to the
    wrapper.
 3. When you open an app, `facelock_app.sh` runs `verify.py`. Face match →
-   app opens. Face fail → zenity PIN prompt (default: `1616`).
+   app opens. Face fail → zenity PIN prompt (default: `1234`).
 
 ### Setup
 
 ```bash
 # Set your PIN (only needed once)
-echo -n "1616" > ~/.config/facelock/pin
+echo -n "1234" > ~/.config/facelock/pin
 chmod 600 ~/.config/facelock/pin
 
 # Lock all apps

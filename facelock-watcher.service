@@ -2,7 +2,7 @@
 Description=FaceLock lock-screen watcher
 
 [Service]
-ExecStart=/home/shakeel/project/facelock/facelock_watcher.sh
+ExecStart=/opt/facelock/facelock_watcher.sh
 Restart=on-failure
 RestartSec=2
 

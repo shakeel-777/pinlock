@@ -336,43 +336,62 @@ The watcher is idle when not in use (~1MB RAM, 0% CPU).
 ## App lock — face-verify before launching any application
 
 Wraps all installed applications so they require face verification (or PIN)
-before opening. Works for both system packages and Flatpaks.
+before opening from the app grid, terminal, or Alt+F2.
 
 ### How it works
 
 1. `facelock_lock_all.sh` creates wrapper scripts in `/usr/local/bin/` (which
    is before `/usr/bin` in `$PATH`) for every installed app.
-2. It modifies the `Exec=` line in each app's `.desktop` file to point to the
-   wrapper.
+2. It **backs up** each app's `.desktop` file (`.facelock.bak`), then modifies
+   the `Exec=` line to point to the wrapper.
 3. When you open an app, `facelock_app.sh` runs `verify.py`. Face match →
-   app opens. Face fail → zenity PIN prompt (default: `1234`).
+   app opens. Face fail → zenity PIN prompt.
 
 ### Setup
 
 ```bash
 # Set your PIN (only needed once)
-echo -n "1234" > ~/.config/facelock/pin
+echo -n "YOUR_PIN" > ~/.config/facelock/pin
 chmod 600 ~/.config/facelock/pin
 
 # Lock all apps
 sudo bash ~/facelock/facelock_lock_all.sh
 ```
 
-### Maintenance
+### Maintenance — after `pacman -Syu`
 
-Package updates restore original `.desktop` files. Re-run after updates:
+Package updates restore original `.desktop` files for updated packages.
+**Just re-run the script** — it skips already-locked apps and re-locks the rest:
 
 ```bash
 sudo bash ~/facelock/facelock_lock_all.sh
 ```
 
-### Unlock all apps
+**Do NOT delete `/usr/local/bin/*` first** — that breaks the locks on
+already-locked apps (their `.desktop` files still point to missing wrappers).
+
+### Unlock all apps (safe)
 
 ```bash
-sudo rm /usr/local/bin/*  # remove wrappers
-# Reinstall your packages to restore original .desktop files, or:
-sudo pacman -Syu
-sudo bash ~/facelock/facelock_lock_all.sh  # only if you want to re-lock
+sudo bash ~/facelock/facelock_unlock_all.sh
+```
+
+This restores `.desktop` files from backups and removes wrappers.
+No packages need reinstalling.
+
+### Troubleshooting
+
+**Apps disappeared from app grid?** The `.desktop` files point to deleted
+wrappers. Run the unlock script to restore them:
+
+```bash
+sudo bash ~/facelock/facelock_unlock_all.sh
+```
+
+Then re-lock if desired:
+
+```bash
+sudo bash ~/facelock/facelock_lock_all.sh
 ```
 
 To change your PIN, edit `~/.config/facelock/pin`.

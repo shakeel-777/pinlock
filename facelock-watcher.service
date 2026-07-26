@@ -1,0 +1,10 @@
+[Unit]
+Description=FaceLock lock-screen watcher
+
+[Service]
+ExecStart=/home/shakeel/facelock/facelock_watcher.sh
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,7 @@
+# Facelock
+__pycache__/
+*.pyc
+*.pyo
+venv/
+*.log
+.DS_Store

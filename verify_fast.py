@@ -5,6 +5,10 @@ No dlib, no anti-spoof model. Loads in ~3 seconds instead of ~10.
 For app lock where speed matters more than anti-spoof.
 """
 import os, pickle, sys, time
+
+# Ensure we can find project modules regardless of working directory
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 import cv2
 import numpy as np
 from insightface.app import FaceAnalysis

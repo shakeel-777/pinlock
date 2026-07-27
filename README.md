@@ -29,7 +29,8 @@ test suite. All biometric data stays on your machine.
 | File | Purpose |
 |------|---------|
 | `enroll.py` | Capture and store your face embedding |
-| `verify.py` | Main auth logic — runs on every lock-screen attempt |
+| `verify.py` | Main auth logic — runs on every lock-screen attempt (dlib + anti-spoof + ArcFace) |
+| `verify_fast.py` | Lightweight auth — ArcFace only, no dlib/anti-spoof (~3s vs ~10s load) |
 | `anti_spoof.py` | MiniFASNetV2 liveness scorer (ONNX) |
 | `config.py` | All defaults; override via `~/.config/facelock/config.json` |
 | `lockout.py` | Rate-limiting — locks out after N failures |
@@ -38,6 +39,10 @@ test suite. All biometric data stays on your machine.
 | `install.sh` | Safe installer — creates venv, installs deps, sets up config dir |
 | `uninstall.sh` | Removes everything; refuses to run if PAM line is still present |
 | `facelock_verify.sh` | Shell wrapper PAM calls; catches pre-Python failures |
+| `facelock_app.sh` | App lock wrapper — calls the lock screen GUI |
+| `facelock_app_gui.py` | Android-style fullscreen lock screen (PIN keypad + face scan simultaneously) |
+| `facelock_lock_all.sh` | Wraps all installed apps behind face/PIN verification |
+| `facelock_unlock_all.sh` | Restores original .desktop files, removes app wrappers |
 | `pam-gdm-password.snippet` | The one line to add to `/etc/pam.d/gdm-password` |
 | `test_facelock.py` | 27 unit tests — EAR math, crop geometry, config, lockout logic |
 
@@ -84,8 +89,10 @@ Total energy cost per unlock is negligible.
 ### 0. Prerequisites
 
 ```bash
-sudo pacman -S python cmake base-devel
+sudo pacman -S python cmake base-devel python-gobject
 ```
+
+`python-gobject` is needed for the app lock GUI (GTK3). If you skip app lock, it's optional.
 
 ### 1. Get the files
 
@@ -344,12 +351,21 @@ before opening from the app grid, terminal, or Alt+F2.
    is before `/usr/bin` in `$PATH`) for every installed app.
 2. It **backs up** each app's `.desktop` file (`.facelock.bak`), then modifies
    the `Exec=` line to point to the wrapper.
-3. When you open an app, `facelock_app.sh` runs `verify.py`. Face match →
-   app opens. Face fail → zenity PIN prompt.
+3. When you open an app, a **fullscreen lock screen** appears immediately with a
+   PIN number pad (Android-style). Face verification runs **simultaneously in
+   the background** using the lightweight ArcFace-only pipeline (`verify_fast.py`
+   logic — no dlib, no anti-spoof, loads in ~3s).
+4. **Whichever succeeds first wins** — face match auto-dismisses the lock screen,
+   or enter your PIN and it auto-submits on the 4th digit (no Enter needed).
+5. Uses the **same CPU/RAM/battery** as before — no extra load. The GUI exits
+   completely after auth, no background daemon.
 
 ### Setup
 
 ```bash
+# Install the GTK dependency (needed for the lock screen GUI)
+sudo pacman -S python-gobject
+
 # Set your PIN (only needed once)
 echo -n "YOUR_PIN" > ~/.config/facelock/pin
 chmod 600 ~/.config/facelock/pin

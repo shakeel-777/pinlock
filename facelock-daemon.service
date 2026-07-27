@@ -1,0 +1,10 @@
+[Unit]
+Description=FaceLock verification daemon (pre-loaded models)
+
+[Service]
+ExecStart=/home/shakeel/project/facelock/venv/bin/python3 /home/shakeel/project/facelock/facelock_daemon.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

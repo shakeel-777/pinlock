@@ -10,10 +10,10 @@ PIN_FILE="${HOME}/.config/facelock/pin"
 APP_CMD="$1"
 shift || true
 
-# ── Face check (models take a few seconds to load, be patient) ──────────────
-notify-send "FaceLock" "🔍 Looking for your face..." -t 3000 2>/dev/null || true
+# ── Face check (instant if daemon is running) ────────────────────────────────
+notify-send "FaceLock" "🔍 Looking for your face..." -t 2000 2>/dev/null || true
 
-if "$VENV_PYTHON" "${FACELOCK_DIR}/verify.py" --timeout 4 2>/dev/null; then
+if "${FACELOCK_DIR}/facelock_check.sh" 2>/dev/null; then
     notify-send "FaceLock" "✅ Unlocked" -t 1000 2>/dev/null || true
     exec "$APP_CMD" "$@"
 fi

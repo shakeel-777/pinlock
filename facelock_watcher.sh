@@ -9,7 +9,7 @@
 set -euo pipefail
 
 FACELOCK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-VENV_PYTHON="${FACELOCK_DIR}/venv/bin/python3"
+CHECK_SCRIPT="${FACELOCK_DIR}/facelock_check.sh"
 LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/facelock_watcher.lock"
 echo "[facelock_watcher] started, monitoring lock events..."
 
@@ -28,7 +28,7 @@ dbus-monitor --session \
             echo "[facelock_watcher] screen locked, attempting face unlock..."
             sleep 0.5
 
-            if "$VENV_PYTHON" "${FACELOCK_DIR}/verify.py" --timeout 8; then
+            if "$CHECK_SCRIPT" --timeout 8 2>/dev/null; then
                 echo "[facelock_watcher] face matched, unlocking..."
                 loginctl unlock-session
             else
@@ -36,7 +36,7 @@ dbus-monitor --session \
             fi
 
             # Clean up so next lock event triggers again.
-            pkill -f "verify.py" 2>/dev/null || true
+            pkill -f "facelock_check" 2>/dev/null || true
             rm -f "$LOCK_FILE"
             ;;
     esac

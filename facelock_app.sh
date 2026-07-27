@@ -10,26 +10,23 @@ PIN_FILE="${HOME}/.config/facelock/pin"
 APP_CMD="$1"
 shift || true
 
-# ── Face check (instant if daemon is running) ────────────────────────────────
-notify-send "FaceLock" "🔍 Looking for your face..." -t 2000 2>/dev/null || true
-
+# ── Face check ────────────────────────────────────────────────────────────────
 if "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null; then
-    notify-send "FaceLock" "✅ Unlocked" -t 1000 2>/dev/null || true
+    notify-send "FaceLock" "✅" -t 800 2>/dev/null || true
     exec "$APP_CMD" "$@"
 fi
 
-# ── Face failed or no camera — PIN fallback ──────────────────────────────────
+# ── PIN fallback ──────────────────────────────────────────────────────────────
 if [ -f "$PIN_FILE" ]; then
     stored_pin=$(cat "$PIN_FILE")
-
     entered_pin=$(zenity --password --title="FaceLock" \
-        --text="Face not detected. Enter PIN to unlock:" 2>/dev/null) || true
+        --text="Enter PIN:" 2>/dev/null) || true
 
     if [ -n "$entered_pin" ] && [ "$entered_pin" = "$stored_pin" ]; then
-        notify-send "FaceLock" "✅ Unlocked" -t 1000 2>/dev/null || true
+        notify-send "FaceLock" "✅" -t 800 2>/dev/null || true
         exec "$APP_CMD" "$@"
     fi
 fi
 
-notify-send "FaceLock" "❌ Denied" -t 2000 2>/dev/null || true
+notify-send "FaceLock" "❌" -t 1500 2>/dev/null || true
 exit 1

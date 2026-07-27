@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# facelock_watcher.sh — watches for GNOME screen lock and triggers face unlock.
-
-set -uo pipefail
+# facelock_watcher.sh — GNOME lock screen face unlock.
+# Listens for screen lock, runs face check, unlocks on match.
 
 FACELOCK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 VENV_PYTHON="${FACELOCK_DIR}/venv/bin/python3"
-LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/facelock_watcher.lock"
 
-echo "[facelock_watcher] started, monitoring lock events..."
+echo "[facelock_watcher] ready"
 
 dbus-monitor --session \
     "type='signal',interface='org.gnome.ScreenSaver',member='ActiveChanged'" \
@@ -15,38 +13,14 @@ dbus-monitor --session \
 
     case "$line" in
         *"boolean true"*)
-            [ -f "$LOCK_FILE" ] && continue
-            touch "$LOCK_FILE"
-
-            echo "[facelock_watcher] screen locked, attempting face unlock..."
+            echo "[facelock_watcher] locked, checking face..."
             sleep 1
-
-            # Only check face if screen is still locked
-            if gdbus call --session --dest org.gnome.ScreenSaver \
-                --object-path /org/gnome/ScreenSaver \
-                --method org.freedesktop.DBus.Properties.Get \
-                org.gnome.ScreenSaver Active 2>/dev/null | grep -q true; then
-                if "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null; then
-                    echo "[facelock_watcher] face matched, unlocking..."
-                    loginctl unlock-session 2>/dev/null || true
-                else
-                    echo "[facelock_watcher] face not matched"
-                    # Wait a moment then retry once more
-                    sleep 2
-                    if gdbus call --session --dest org.gnome.ScreenSaver \
-                        --object-path /org/gnome/ScreenSaver \
-                        --method org.freedesktop.DBus.Properties.Get \
-                        org.gnome.ScreenSaver Active 2>/dev/null | grep -q true; then
-                        "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null && {
-                            loginctl unlock-session 2>/dev/null || true
-                        } || true
-                    fi
-                fi
+            if timeout 10 "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null; then
+                echo "[facelock_watcher] matched, unlocking"
+                loginctl unlock-session 2>/dev/null || true
             fi
-
+            # Kill any lingering verify processes
             pkill -f "verify_fast.py" 2>/dev/null || true
-            pkill -f "verify.py" 2>/dev/null || true
-            rm -f "$LOCK_FILE"
             ;;
     esac
 done

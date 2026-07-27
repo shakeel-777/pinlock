@@ -22,12 +22,10 @@ dbus-monitor --session \
             sleep 1
 
             # Only check face if screen is still locked
-            locked=$(gdbus call --session --dest org.gnome.ScreenSaver \
+            if gdbus call --session --dest org.gnome.ScreenSaver \
                 --object-path /org/gnome/ScreenSaver \
                 --method org.freedesktop.DBus.Properties.Get \
-                org.gnome.ScreenSaver Active 2>/dev/null | grep -c true || echo 0)
-
-            if [ "$locked" -gt 0 ]; then
+                org.gnome.ScreenSaver Active 2>/dev/null | grep -q true; then
                 if "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null; then
                     echo "[facelock_watcher] face matched, unlocking..."
                     loginctl unlock-session 2>/dev/null || true
@@ -35,11 +33,10 @@ dbus-monitor --session \
                     echo "[facelock_watcher] face not matched"
                     # Wait a moment then retry once more
                     sleep 2
-                    locked=$(gdbus call --session --dest org.gnome.ScreenSaver \
+                    if gdbus call --session --dest org.gnome.ScreenSaver \
                         --object-path /org/gnome/ScreenSaver \
                         --method org.freedesktop.DBus.Properties.Get \
-                        org.gnome.ScreenSaver Active 2>/dev/null | grep -c true || echo 0)
-                    if [ "$locked" -gt 0 ]; then
+                        org.gnome.ScreenSaver Active 2>/dev/null | grep -q true; then
                         "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null && {
                             loginctl unlock-session 2>/dev/null || true
                         } || true

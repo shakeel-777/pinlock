@@ -13,7 +13,7 @@ shift || true
 # ── Face check (instant if daemon is running) ────────────────────────────────
 notify-send "FaceLock" "🔍 Looking for your face..." -t 2000 2>/dev/null || true
 
-if "${FACELOCK_DIR}/facelock_check.sh" 2>/dev/null; then
+if "$VENV_PYTHON" "${FACELOCK_DIR}/verify_fast.py" 2>/dev/null; then
     notify-send "FaceLock" "✅ Unlocked" -t 1000 2>/dev/null || true
     exec "$APP_CMD" "$@"
 fi

@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+"""Headless RhythmTap verifier helper invoked by the GNOME Shell lockscreen extension."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from pinlock.rhythm import cli_main  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(cli_main())

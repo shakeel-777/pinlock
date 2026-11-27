@@ -1,7 +1,7 @@
-# Facelock
+# PinLock
 __pycache__/
 *.pyc
 *.pyo
-venv/
 *.log
+.pytest_cache/
 .DS_Store

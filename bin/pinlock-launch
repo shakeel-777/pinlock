@@ -1,0 +1,37 @@
+#!/usr/bin/python3
+"""Wrapper that prompts for PIN before executing the target desktop command."""
+import os
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from pinlock.desktop_apps import validate_app_id  # noqa: E402
+from pinlock.lock_prompt import run_prompt  # noqa: E402
+
+
+def main() -> None:
+    if "--" not in sys.argv:
+        sys.stderr.write("Usage: pinlock-launch <app_id> -- <command> [args...]\n")
+        sys.exit(2)
+
+    sep_idx = sys.argv.index("--")
+    raw_app_id = sys.argv[1] if sep_idx > 1 else "Application"
+    app_id = raw_app_id if validate_app_id(raw_app_id) else "Application"
+    cmd = sys.argv[sep_idx + 1 :]
+    if not cmd:
+        sys.stderr.write("pinlock-launch: missing command after --\n")
+        sys.exit(2)
+
+    if run_prompt(app_id) == 0:
+        try:
+            os.execvp(cmd[0], cmd)
+        except OSError as exc:
+            sys.stderr.write(f"pinlock-launch: failed to start {cmd[0]}: {exc}\n")
+            sys.exit(127)
+    sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

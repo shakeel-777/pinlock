@@ -1,0 +1,12 @@
+#!/usr/bin/python3
+"""Launch the PinLock desktop manager app."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from pinlock.manager_app import main  # noqa: E402
+
+if __name__ == "__main__":
+    main()

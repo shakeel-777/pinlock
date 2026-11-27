@@ -1,0 +1,8 @@
+{
+  "uuid": "rhythm-lockscreen@shakeel",
+  "name": "RhythmTap Lockscreen",
+  "description": "Unlock the GNOME lockscreen with your PinLock RhythmTap cadence while keeping Linux password fallback.",
+  "shell-version": ["51"],
+  "session-modes": ["unlock-dialog", "user"],
+  "version": 1
+}

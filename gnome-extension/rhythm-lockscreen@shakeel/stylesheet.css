@@ -1,0 +1,65 @@
+/* Ghostty-glass RhythmTap lockscreen pill (GNOME Shell St CSS) */
+
+.rhythm-lock-container {
+    margin-top: 22px;
+    spacing: 8px;
+}
+
+.rhythm-lock-bar {
+    background-color: rgba(15, 17, 23, 0.72);
+    border: 1px solid rgba(127, 200, 255, 0.30);
+    border-radius: 16px;
+    padding: 10px 22px;
+    min-width: 280px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    transition-duration: 140ms;
+}
+
+.rhythm-lock-bar-pulse {
+    background-color: rgba(24, 34, 52, 0.86);
+    border-color: rgba(94, 234, 212, 0.85);
+    box-shadow: 0 0 18px rgba(94, 234, 212, 0.28);
+}
+
+.rhythm-lock-bar-ok {
+    background-color: rgba(18, 42, 32, 0.84);
+    border-color: rgba(74, 222, 128, 0.85);
+}
+
+.rhythm-lock-bar-err {
+    background-color: rgba(46, 20, 26, 0.84);
+    border-color: rgba(248, 113, 113, 0.85);
+}
+
+.rhythm-lock-pips {
+    spacing: 8px;
+    padding-bottom: 4px;
+}
+
+.rhythm-lock-pip {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background-color: rgba(94, 234, 212, 0.90);
+}
+
+.rhythm-lock-status {
+    font-size: 10.5pt;
+    font-weight: bold;
+    color: #e2e8f0;
+    text-align: center;
+}
+
+.rhythm-lock-status-ok {
+    color: #4ade80;
+}
+
+.rhythm-lock-status-err {
+    color: #fca5a5;
+}
+
+.rhythm-lock-hint {
+    font-size: 9pt;
+    color: #94a3b8;
+    text-align: center;
+}

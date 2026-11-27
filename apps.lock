@@ -1,9 +1,0 @@
-# FaceLock app lock list — one app name per line.
-# These apps will require face verification before launching.
-# Lines starting with # are ignored.
-
-# Examples:
-# firefox
-# chromium
-# gnome-calculator
-# org.gnome.Nautilus
